@@ -1,0 +1,34 @@
+{
+  "name": "nodejs-typescript-template",
+  "version": "1.0.0",
+  "description": "",
+  "main": "./dist/index.js",
+  "exports": "./dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "prod": "node dist/index.js",
+    "dev": "node --loader ts-node/esm src/index.ts",
+    "local:watch": "nodemon --watch src --ext ts --exec \"node --loader ts-node/esm src/index.ts\"",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "commit": "node --loader ts-node/esm scripts/generate-commit.ts",
+    "composedevup": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build",
+    "composedevdown": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml down"
+  },
+  "keywords": [],
+  "author": "sezRR",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^20.4.7",
+    "nodemon": "^3.0.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@types/amqplib": "^0.10.8",
+    "amqplib": "^0.10.9",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}

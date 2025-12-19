@@ -1,0 +1,35 @@
+{
+  "users": [
+    {
+      "name": "app",
+      "password": "password123",
+      "permissions": {
+        "vhost": "/",
+        "configure": ".*",
+        "write": ".*",
+        "read": ".*"
+      }
+    }
+  ],
+  "vhosts": [{ "name": "/" }],
+  "exchanges": [
+    {
+      "name": "orders_exchange",
+      "type": "direct",
+      "durable": true
+    }
+  ],
+  "queues": [
+    {
+      "name": "orders_queue",
+      "durable": true
+    }
+  ],
+  "bindings": [
+    {
+      "source": "orders_exchange",
+      "destination": "orders_queue",
+      "routing_key": "order_created"
+    }
+  ]
+}

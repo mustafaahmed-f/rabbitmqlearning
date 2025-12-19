@@ -1,0 +1,81 @@
+services:
+  # We should add hostname so data is persistent after doing compose down
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: mostafa
+      RABBITMQ_DEFAULT_PASS: mostafa123
+      RABBITMQ_NODENAME: rabbit@rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672" # AMQP port for backend
+      - "15672:15672" # Management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - node-rabbitmq-network
+    volumes:
+      - node-rabbitmq-volume:/var/lib/rabbitmq
+
+  node-rabbitmq-1:
+    image: node-rabbitmq-1:dev
+    container_name: node-rabbitmq-1-container
+    build:
+      context: ./service-one
+      target: development
+    environment:
+      - PORT=5000
+    env_file:
+      - ./service-one/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - node-rabbitmq-network
+    volumes:
+      - ./service-one:/app
+      - /app/node_modules
+    command: npm run local:watch
+    ports:
+      - "5000:5000"
+
+  node-rabbitmq-2:
+    image: node-rabbitmq-2:dev
+    container_name: node-rabbitmq-2-container
+    build:
+      context: ./service-two
+      target: development
+    environment:
+      - PORT=6000
+    env_file:
+      - ./service-two/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - node-rabbitmq-network
+    volumes:
+      - ./service-two:/app
+      - /app/node_modules
+    command: npm run local:watch
+    ports:
+      - "6000:6000"
+
+networks:
+  node-rabbitmq-network:
+    driver: bridge
+
+volumes:
+  node-rabbitmq-volume:
+# =======================================================================================
+# ============================== Commands ===============================================
+# =======================================================================================
+
+# docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+# docker-compose -f docker-compose.yml -f docker-compose.dev.yml down
+# docker exec -it blog-app bash
+# docker logs blog-app -f
